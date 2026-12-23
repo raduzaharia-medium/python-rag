@@ -1,16 +1,8 @@
-from sentence_transformers import SentenceTransformer
-import chromadb
 import os
 
-# Load the embedding model
-print("Loading embedding model...")
-embedder = SentenceTransformer('all-MiniLM-L6-v2')
+import chromadb
 
-# Initialize ChromaDB
-client = chromadb.PersistentClient(path="./chroma_db")
-
-# Create a collection (like a table in a regular database)
-collection = client.get_or_create_collection(name="documents")
+from modules.store import collection, embedder
 
 # Read all documents from the docs folder
 docs_path = "./docs"

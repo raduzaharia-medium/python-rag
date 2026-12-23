@@ -1,25 +1,10 @@
-from sentence_transformers import SentenceTransformer
-import chromadb
-from mlx_lm import load, generate
-from huggingface_hub import snapshot_download
-from pathlib import Path
+from mlx_lm import generate
+from modules.llm import load_model
+from modules.prompts import build_prompt
+from modules.store import collection, embedder
 
-# Load the same embedding model
-embedder = SentenceTransformer('all-MiniLM-L6-v2')
-
-# Connect to our existing ChromaDB
-client = chromadb.PersistentClient(path="./chroma_db")
-collection = client.get_or_create_collection(name="documents")
-
-# Load the local LLM from the models folder, downloading it on first run
-model_name = "Phi-4-mini-instruct-4bit"
-model_dir = Path(__file__).parent / "models" / model_name
-needed = ["config.json", "tokenizer.json", "model.safetensors"]
-if not all((model_dir / f).exists() for f in needed):
-    print(f"Downloading {model_name} (about 2.2 GB)...")
-    snapshot_download(f"mlx-community/{model_name}", local_dir=model_dir)
-model, tokenizer = load(str(model_dir))
-tokenizer.add_eos_token("<|end|>")  # without this the model never stops
+# Load the local LLM
+model, tokenizer = load_model()
 
 def ask(question: str) -> None:
     # Embed the question
@@ -37,14 +22,7 @@ def ask(question: str) -> None:
     
     # Build the prompt
     context = "\n\n".join(retrieved_chunks)
-    prompt = f"""Answer the question based on the context below.
-If the answer is not in the context, say so.
-
-Context:
-{context}
-
-Question: {question}
-Answer:"""
+    prompt = build_prompt(context, question)
 
     # Generate with the local model
     chat = tokenizer.apply_chat_template(
