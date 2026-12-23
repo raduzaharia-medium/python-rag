@@ -2,4 +2,6 @@
 
 from pathlib import Path
 
-def snapshot_download(repo_id: str, *, local_dir: str | Path) -> str: ...
+def snapshot_download(
+    repo_id: str, *, local_dir: str | Path, allow_patterns: list[str] | None = None
+) -> str: ...

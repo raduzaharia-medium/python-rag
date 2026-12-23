@@ -4,7 +4,7 @@ from functools import cache
 from math import sqrt
 from typing import TYPE_CHECKING
 
-from modules.llm import load_model
+from modules.loading import load_llm
 
 if TYPE_CHECKING:
     from mlx_lm import Model, Tokenizer
@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 @cache
 def model_and_tokenizer() -> "tuple[Model, Tokenizer]":
     """Load the language model once for the whole test run."""
-    return load_model()
+    return load_llm()
 
 
 def cosine(a: list[float], b: list[float]) -> float:

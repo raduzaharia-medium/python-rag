@@ -1,9 +1,9 @@
 from modules.generation import generate_answer
-from modules.llm import load_model
+from modules.loading import load_llm
 from modules.store import collection, embedder
 
 # Load the local LLM
-model, tokenizer = load_model()
+model, tokenizer = load_llm()
 
 def ask(question: str) -> None:
     # Embed the question
