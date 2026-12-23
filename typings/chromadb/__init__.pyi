@@ -9,7 +9,12 @@ class QueryResult(TypedDict):
     documents: list[list[str]]
     metadatas: list[list[dict[str, str]]]
 
+class GetResult(TypedDict):
+    ids: list[str]
+
 class Collection:
+    def get(self) -> GetResult: ...
+    def delete(self, ids: list[str]) -> None: ...
     def add(
         self,
         ids: list[str],

@@ -1,0 +1,9 @@
+Fine-tuning continues the training of an existing model on examples from a particular domain. It can change the model's tone and format, but it is a poor way to keep facts current, because every change in the facts requires new training.
+
+LoRA is a fine-tuning method that trains small additional weight matrices and leaves the original weights frozen. It needs far less memory than updating the whole model.
+
+Quantization stores model weights with fewer bits, such as 4 instead of 16. The model takes much less memory and often runs faster, at some cost in quality.
+
+Distillation trains a small model to imitate the outputs of a larger one, producing a cheaper model that keeps much of the capability.
+
+Data drift happens when the inputs a model sees in use move away from the data it was trained on. Accuracy can fall even though the model itself has not changed.

@@ -1,0 +1,11 @@
+An API gateway sits in front of a set of web services and handles authentication, rate limiting and request routing. It gives clients a single address, while the services behind it can be moved or split without the clients noticing.
+
+A load balancer spreads incoming traffic across several identical servers. Health checks remove a server from rotation when it stops responding, so that users are not sent to a machine that is down.
+
+Application monitoring tracks uptime, error rates, response times and resource usage. Alerts notify the on-call engineer when a metric crosses a threshold, such as a sudden rise in failed requests.
+
+Version control systems such as Git record every change to source code. Branches and pull requests let a team review changes before they are merged, and a bad release can be reverted to an earlier commit.
+
+A canary release sends a small share of traffic to a new version of a service before everyone gets it. If error rates rise, the change is rolled back while most users are still unaffected.
+
+Database backups protect against data loss. A backup is only useful if restoring it has been rehearsed, so teams schedule regular recovery drills.

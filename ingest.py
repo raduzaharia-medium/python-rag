@@ -10,7 +10,10 @@ print(f"Found {len(chunks)} chunks across all documents")
 print("Creating embeddings...")
 embeddings = embedder.encode(chunks).tolist()
 
-# Store in ChromaDB
+# Store in ChromaDB, replacing whatever an earlier run stored
+old_ids = collection.get()["ids"]
+if old_ids:
+    collection.delete(ids=old_ids)
 collection.add(
     documents=chunks,
     embeddings=embeddings,

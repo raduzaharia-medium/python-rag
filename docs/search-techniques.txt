@@ -1,0 +1,9 @@
+Keyword search ranks documents by the words they share with the query. BM25 is a widely used scoring function that favors rare terms and adjusts for document length. It works well for exact names and error codes but misses synonyms.
+
+Hybrid search combines keyword scores with vector similarity, so that exact matches and matches in meaning both contribute to the ranking.
+
+A reranker is a second model that reads the query together with each candidate passage and reorders the results. It is slower than comparing vectors, so it is applied only to a short list.
+
+Approximate nearest neighbor indexes such as HNSW find similar vectors without comparing the query to every entry. They trade a little accuracy for much faster lookups on large collections.
+
+Query rewriting turns a vague or conversational question into a clearer search query before retrieval, for example by resolving what a pronoun refers to.

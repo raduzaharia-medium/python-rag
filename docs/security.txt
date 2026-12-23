@@ -1,0 +1,7 @@
+Prompt injection is an attack where text in a user message or a retrieved document tries to override the instructions given to the model. Applications should treat such text as data and limit what the model is allowed to do.
+
+Personal health information must be protected. Access should be restricted to people who need it, data should be encrypted, and access should be logged for later audit.
+
+Rate limiting caps how many requests a client can make in a period of time, which reduces abuse and keeps costs predictable.
+
+Secrets such as API keys should be kept in a secrets manager or in environment variables, never committed to a source code repository.
