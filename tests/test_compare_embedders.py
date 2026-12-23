@@ -1,6 +1,12 @@
-"""Compares embedding models on the harder retrieval questions."""
+"""Compares embedding models on the harder retrieval questions.
 
+Skipped by default because it loads a 1.5 GB model. To run it:
+    COMPARE_EMBEDDERS=1 python -m unittest tests.test_compare_embedders -v
+"""
+
+import os
 import time
+import unittest
 
 from sentence_transformers import SentenceTransformer
 
@@ -16,7 +22,8 @@ MODELS: dict[str, tuple[str | None, str | None]] = {
 }
 
 
-def evaluate(repo_id: str, query_prompt: str | None, doc_prompt: str | None) -> None:
+def evaluate(repo_id: str, query_prompt: str | None, doc_prompt: str | None) -> float:
+    """Print a report for one model and return its average recall."""
     model = SentenceTransformer(str(download(repo_id)))
     chunks = load_chunks("./docs")[0]
 
@@ -49,8 +56,15 @@ def evaluate(repo_id: str, query_prompt: str | None, doc_prompt: str | None) -> 
     print(f"  embedding docs:   {doc_seconds:.2f} s for {len(chunks)} chunks")
     for question, ranks in zip(CASES, all_ranks):
         print(f"  {str(ranks):8} {question}")
+    return recall / len(CASES)
 
 
-if __name__ == "__main__":
-    for name, (query_prompt, doc_prompt) in MODELS.items():
-        evaluate(name, query_prompt, doc_prompt)
+@unittest.skipUnless(os.environ.get("COMPARE_EMBEDDERS") == "1", "opt-in comparison")
+class CompareEmbeddersTests(unittest.TestCase):
+    def test_candidate_beats_current(self) -> None:
+        current, candidate = [
+            evaluate(name, query_prompt, doc_prompt)
+            for name, (query_prompt, doc_prompt) in MODELS.items()
+        ]
+        self.assertGreaterEqual(candidate, 0.8)
+        self.assertGreater(candidate, current)
