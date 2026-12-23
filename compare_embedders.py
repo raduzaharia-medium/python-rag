@@ -4,7 +4,6 @@ Run it with:  python compare_embedders.py
 """
 
 import time
-import unittest
 
 from sentence_transformers import SentenceTransformer
 
