@@ -10,7 +10,7 @@ def embed(text: str) -> list[float]:
 
 class EmbeddingTests(unittest.TestCase):
     def test_has_expected_size(self) -> None:
-        self.assertEqual(len(embed("hello")), 384)
+        self.assertEqual(len(embed("hello")), 768)
 
     def test_is_repeatable(self) -> None:
         text = "Guardrails constrain model outputs."

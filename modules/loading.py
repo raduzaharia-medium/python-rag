@@ -12,7 +12,7 @@ if TYPE_CHECKING:
 
 MODELS_DIR = Path(__file__).parent.parent / "models"
 LLM_REPO = "mlx-community/Phi-4-mini-instruct-4bit"
-EMBEDDER_REPO = "sentence-transformers/all-MiniLM-L6-v2"
+EMBEDDER_REPO = "google/embeddinggemma-2"
 
 
 def download(repo_id: str) -> Path:

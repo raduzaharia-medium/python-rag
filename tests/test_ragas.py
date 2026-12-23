@@ -13,7 +13,7 @@ import chromadb
 from modules.chunking import load_chunks
 from modules.generation import complete, generate_answer
 from modules.prompts import build_faithfulness_prompt, build_relevancy_prompt
-from modules.store import embedder
+from modules.store import embed_documents, embed_query
 from tests.helpers import model_and_tokenizer
 
 # question -> text identifying each chunk needed to answer it
@@ -33,12 +33,12 @@ def retrieve(question: str) -> list[str]:
     collection = chromadb.EphemeralClient().get_or_create_collection(name="ragas")
     collection.add(
         ids=[f"chunk_{i}" for i in range(len(chunks))],
-        embeddings=embedder.encode(chunks).tolist(),
+        embeddings=embed_documents(chunks),
         documents=chunks,
         metadatas=metadata,
     )
     return collection.query(
-        query_embeddings=[embedder.encode(question).tolist()], n_results=3
+        query_embeddings=[embed_query(question)], n_results=3
     )["documents"][0]
 
 

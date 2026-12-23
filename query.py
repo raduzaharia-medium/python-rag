@@ -1,13 +1,13 @@
 from modules.generation import generate_answer
 from modules.loading import load_llm
-from modules.store import collection, embedder
+from modules.store import collection, embed_query
 
 # Load the local LLM
 model, tokenizer = load_llm()
 
 def ask(question: str) -> None:
     # Embed the question
-    question_embedding = embedder.encode(question).tolist()
+    question_embedding = embed_query(question)
     
     # Find the 3 most similar chunks
     results = collection.query(

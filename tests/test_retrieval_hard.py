@@ -6,7 +6,7 @@ They avoid the documents' own wording, and some need two paragraphs.
 import unittest
 
 from modules.chunking import load_chunks
-from modules.store import embedder
+from modules.store import embed_documents, embed_query
 from tests.helpers import cosine
 
 # question -> text identifying each paragraph needed to answer it
@@ -48,10 +48,10 @@ TOP_K = 3
 class HardRetrievalTests(unittest.TestCase):
     def test_recall(self) -> None:
         chunks = load_chunks("./docs")[0]
-        vectors = embedder.encode(chunks).tolist()
+        vectors = embed_documents(chunks)
         total = 0.0
         for question, needed in CASES.items():
-            query = embedder.encode(question).tolist()
+            query = embed_query(question)
             ranked = sorted(
                 range(len(chunks)),
                 key=lambda i: cosine(query, vectors[i]),
