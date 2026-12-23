@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.DS_Store
+
+# model weights
+models/
+
+# vector index, rebuilt by ingest.py
+chroma_db/

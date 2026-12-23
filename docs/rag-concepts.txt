@@ -1,0 +1,25 @@
+Retrieval Augmented Generation (RAG) is a technique that enhances LLM responses by 
+retrieving relevant context from a document store before generating an answer. Instead 
+of relying solely on the model's training data, RAG grounds responses in specific 
+documents, reducing hallucinations and enabling up-to-date information retrieval.
+
+A RAG pipeline consists of two phases: indexing and retrieval. During indexing, 
+documents are split into chunks, converted to embeddings, and stored in a vector 
+database. During retrieval, a user query is embedded and compared against stored 
+chunks using cosine similarity, and the most relevant chunks are passed to the LLM 
+as context.
+
+Chunking strategy significantly affects RAG quality. Chunks that are too small lose 
+context. Chunks that are too large introduce noise. A common approach is to chunk by 
+paragraph or by a fixed token count with overlap between chunks, so context is not 
+lost at boundaries.
+
+Vector databases like ChromaDB, Pinecone, and pgvector store embeddings and perform 
+fast similarity search. ChromaDB runs locally and is well suited for prototyping. 
+Pinecone is a managed cloud service. pgvector is a PostgreSQL extension, making it 
+natural for teams already using Postgres.
+
+Embedding models convert text into dense numerical vectors that capture semantic 
+meaning. Similar concepts produce similar vectors, enabling semantic search rather 
+than keyword matching. Popular embedding models include sentence-transformers for 
+local use and OpenAI text-embedding-3 for production use.

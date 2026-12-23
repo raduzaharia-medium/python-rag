@@ -1,0 +1,33 @@
+LLMOps refers to the operational practices and infrastructure required to deploy and 
+maintain large language models in production. It extends traditional MLOps principles 
+to address the unique challenges of LLM systems, including non-determinism, prompt 
+management, and output evaluation.
+
+Prompt management is a critical LLMOps concern. Unlike traditional software, LLM 
+behavior is controlled through natural language instructions that must be versioned, 
+tested, and deployed with the same rigor as code. A prompt that works well today may 
+produce degraded results after a model update, making regression testing essential.
+
+Guardrails are mechanisms that constrain LLM outputs to acceptable boundaries. They 
+can be implemented as input filters that block harmful queries, output validators that 
+check responses before delivery, or semantic classifiers that detect off-topic or 
+unsafe content. In healthcare, guardrails are especially critical to prevent 
+clinically incorrect or harmful responses reaching patients or providers.
+
+Model gateways act as a unified interface between applications and multiple LLM 
+providers. Rather than hardcoding calls to a specific provider, a gateway routes 
+requests based on cost, latency, availability, and capability requirements. If one 
+provider goes down, the gateway automatically fails over to another. This is directly 
+analogous to a payment processor router that selects between providers based on 
+operational conditions.
+
+Observability in LLM systems goes beyond traditional metrics like uptime and latency. 
+Teams must monitor output quality, prompt performance, retrieval relevance, token 
+costs, and model drift over time. A response can be fast and cheap but clinically 
+wrong, which traditional monitoring would never catch. This requires LLM-specific 
+evaluation metrics running continuously in production.
+
+Online evaluation refers to quality assessment happening in real time during 
+production. Offline evaluation refers to quality assessment on fixed benchmark 
+datasets before deployment. Production LLM systems need both — offline evaluation 
+gates releases, online evaluation catches degradation after deployment.
