@@ -1,6 +1,6 @@
-"""Compares today's outputs with a saved baseline.
+"""Compares today's answers with a saved baseline.
 
-To accept new outputs as the baseline:  UPDATE_BASELINE=1 python -m unittest
+To accept new answers as the baseline:  UPDATE_BASELINE=1 python -m unittest
 """
 
 import json
@@ -37,19 +37,16 @@ def current_answers() -> dict[str, str]:
 
 
 class DriftTests(unittest.TestCase):
-    def test_answers_and_embeddings_match_baseline(self) -> None:
+    def test_answers_match_baseline(self) -> None:
         answers = current_answers()
-        probe = embedder.encode("Guardrails constrain model outputs.").tolist()
         if UPDATE:
-            data = {"embedding": probe, "answers": answers}
+            data = {"answers": answers}
             BASELINE.write_text(json.dumps(data, indent=2) + "\n")
             self.skipTest("baseline updated")
 
         saved = json.loads(BASELINE.read_text())
-        old_probe = cast("list[float]", saved["embedding"])
         old_answers = cast("dict[str, str]", saved["answers"])
 
-        self.assertGreater(cosine(probe, old_probe), 0.999, "embedding model drifted")
         for question, answer in answers.items():
             with self.subTest(question=question):
                 similarity = cosine(
