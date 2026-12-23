@@ -1,25 +1,8 @@
-import os
-
-import chromadb
-
+from modules.chunking import load_chunks
 from modules.store import collection, embedder
 
-# Read all documents from the docs folder
-docs_path = "./docs"
-chunks: list[str] = []
-metadata: list[chromadb.Metadata] = []
-
-for filename in os.listdir(docs_path):
-    if filename.endswith(".txt"):
-        with open(os.path.join(docs_path, filename), "r") as f:
-            text = f.read()
-            
-        # Split into paragraphs - our chunking strategy
-        paragraphs = [p.strip() for p in text.split("\n\n") if p.strip()]
-        
-        for i, paragraph in enumerate(paragraphs):
-            chunks.append(paragraph)
-            metadata.append({"source": filename, "chunk": i})
+# Read all documents from the docs folder and split them into chunks
+chunks, metadata = load_chunks("./docs")
 
 print(f"Found {len(chunks)} chunks across all documents")
 

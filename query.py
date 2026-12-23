@@ -1,6 +1,5 @@
-from mlx_lm import generate
+from modules.generation import generate_answer
 from modules.llm import load_model
-from modules.prompts import build_prompt
 from modules.store import collection, embedder
 
 # Load the local LLM
@@ -20,17 +19,8 @@ def ask(question: str) -> None:
     retrieved_chunks = results['documents'][0]
     sources = [m['source'] for m in results['metadatas'][0]]
     
-    # Build the prompt
-    context = "\n\n".join(retrieved_chunks)
-    prompt = build_prompt(context, question)
-
     # Generate with the local model
-    chat = tokenizer.apply_chat_template(
-        [{"role": "user", "content": prompt}],
-        add_generation_prompt=True,
-    )
-    output = generate(model, tokenizer, prompt=chat, max_tokens=1024)
-    answer = output.strip()
+    answer = generate_answer(model, tokenizer, question, retrieved_chunks)
     
     print(f"\nQuestion: {question}")
     print(f"\nRetrieved from: {set(sources)}")
