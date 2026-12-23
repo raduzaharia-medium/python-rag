@@ -14,8 +14,8 @@ collection = client.get_or_create_collection(name="documents")
 
 # Read all documents from the docs folder
 docs_path = "./docs"
-chunks = []
-metadata = []
+chunks: list[str] = []
+metadata: list[chromadb.Metadata] = []
 
 for filename in os.listdir(docs_path):
     if filename.endswith(".txt"):

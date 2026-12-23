@@ -21,7 +21,7 @@ if not all((model_dir / f).exists() for f in needed):
 model, tokenizer = load(str(model_dir))
 tokenizer.add_eos_token("<|end|>")  # without this the model never stops
 
-def ask(question):
+def ask(question: str) -> None:
     # Embed the question
     question_embedding = embedder.encode(question).tolist()
     
