@@ -1,4 +1,4 @@
-from modules.generation import generate_answer, split_question
+from modules.generation import context_helps, generate_answer, split_question
 from modules.loading import load_llm
 from modules.retrieval import retrieve
 from modules.store import collection
@@ -13,6 +13,13 @@ def ask(question: str) -> None:
     # Find the 3 best chunks, and the best one for each part
     found = retrieve(collection, question, parts)
     retrieved_chunks = [chunk for chunk, _ in found]
+
+    # Without useful context the model would only be answering from memory
+    if not found or not context_helps(model, tokenizer, question, retrieved_chunks):
+        print(f"\nQuestion: {question}")
+        print("\nAnswer: I don't know. Nothing in the documents matches.")
+        print("\n" + "="*50)
+        return
 
     # Generate with the local model
     answer = generate_answer(model, tokenizer, question, retrieved_chunks)

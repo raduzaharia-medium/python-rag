@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 from mlx_lm import generate
 
-from modules.prompts import build_prompt, build_split_messages
+from modules.prompts import build_coverage_prompt, build_prompt, build_split_messages
 
 if TYPE_CHECKING:
     from mlx_lm import Model, Tokenizer
@@ -43,3 +43,12 @@ def split_question(
     # keep only questions, in case the model starts answering
     parts = [line.strip() for line in text.split("\n") if line.strip().endswith("?")]
     return parts[:3] if len(parts) > 1 else []
+
+
+def context_helps(
+    model: "Model", tokenizer: "Tokenizer", question: str, chunks: list[str]
+) -> bool:
+    """Ask the model whether the chunks are any use before it answers from them."""
+    prompt = build_coverage_prompt("\n\n".join(chunks), question)
+    verdict = complete(model, tokenizer, prompt, max_tokens=5)
+    return not verdict.lower().startswith("no")

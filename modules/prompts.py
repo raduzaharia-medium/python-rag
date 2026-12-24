@@ -68,3 +68,14 @@ def build_split_messages(question: str) -> list[dict[str, str]]:
     messages.append({"role": "user", "content": f'"{question}"'})
     messages[0]["content"] = f"{SPLIT_INSTRUCTION}\n\n{messages[0]['content']}"
     return messages
+
+
+# Deliberately lenient. Stricter wordings caught more unanswerable questions,
+# but also turned away many that the documents do answer.
+def build_coverage_prompt(context: str, question: str) -> str:
+    return f"""Context:
+{context}
+
+Question: {question}
+
+Does the context have information that helps answer the question, even if worded differently? Reply with only Yes or No."""

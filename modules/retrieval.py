@@ -21,6 +21,11 @@ USE_RERANKER: bool | None = None
 RERANK_ABOVE = 500  # chunks
 CANDIDATES = 10  # how many chunks the reranker reads
 
+# Below this similarity to the closest chunk, the documents don't cover the
+# question. On the current documents, unrelated questions scored up to 0.62 and
+# answerable ones from 0.64, so check it again when the documents change.
+MIN_SIMILARITY = 0.63
+
 # loaded on first use, so it costs nothing while the collection is small
 reranker = cache(load_reranker)
 
@@ -92,6 +97,16 @@ def rank(
     return [(chunks[i], metadata[i]) for i in hybrid]
 
 
+def matches(collection: chromadb.Collection, question: str) -> bool:
+    """Whether any chunk is close enough to the question to be worth reading."""
+    results = collection.query(
+        query_embeddings=[embed_query(question)], n_results=1
+    )
+    # Chroma returns squared distances, and the vectors have length 1
+    similarity = 1 - results["distances"][0][0] / 2
+    return similarity >= MIN_SIMILARITY
+
+
 def retrieve(
     collection: chromadb.Collection,
     question: str,
@@ -101,10 +116,14 @@ def retrieve(
     """The best chunks for the question, plus the best one for each of its parts.
 
     Parts only ever add chunks, so splitting can't push out what the whole
-    question found.
+    question found. Nothing is returned if the documents don't cover it.
     """
+    covered = [part for part in parts or [] if matches(collection, part)]
+    if not covered and not matches(collection, question):
+        return []
+
     found = rank(collection, question)[:top_k]
-    for part in parts or []:
+    for part in covered:
         best = rank(collection, part)[0]
         if best not in found:
             found.append(best)
