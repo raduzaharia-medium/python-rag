@@ -24,7 +24,10 @@ def reply(
     max_tokens: int,
 ) -> str:
     """Return the model's next turn in a chat."""
-    chat = tokenizer.apply_chat_template(messages, add_generation_prompt=True)
+    # enable_thinking: Gemma 4 reasons at length unless told not to, others ignore it
+    chat = tokenizer.apply_chat_template(
+        messages, add_generation_prompt=True, enable_thinking=False
+    )
     return generate(model, tokenizer, prompt=chat, max_tokens=max_tokens).strip()
 
 

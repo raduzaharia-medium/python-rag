@@ -49,7 +49,7 @@ CASES: dict[str, list[str]] = {
     ],
     "How does a canary release limit the damage of a bad version?": [
         r"small (share|percentage|portion|subset|fraction)",
-        r"roll(ed|s|ing)? (it |the change )?back|revert",
+        r"roll(ed|s|ing)? ?(it |the change )?back|revert",
     ],
     "Where should API keys be kept?": [
         r"secrets? manager",

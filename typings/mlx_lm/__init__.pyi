@@ -3,7 +3,10 @@
 class Tokenizer:
     def add_eos_token(self, token: str) -> None: ...
     def apply_chat_template(
-        self, messages: list[dict[str, str]], add_generation_prompt: bool
+        self,
+        messages: list[dict[str, str]],
+        add_generation_prompt: bool,
+        enable_thinking: bool,
     ) -> list[int]: ...
 
 class Model: ...
