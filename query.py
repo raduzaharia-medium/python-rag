@@ -1,4 +1,4 @@
-from modules.generation import generate_answer
+from modules.generation import generate_answer, split_question
 from modules.loading import load_llm
 from modules.retrieval import retrieve
 from modules.store import collection
@@ -7,14 +7,21 @@ from modules.store import collection
 model, tokenizer = load_llm()
 
 def ask(question: str) -> None:
-    # Find the 3 best chunks
-    found = retrieve(collection, question)
+    # A question asking two things is also searched one thing at a time
+    parts = split_question(model, tokenizer, question)
+
+    # Find the 3 best chunks, and the best one for each part
+    found = retrieve(collection, question, parts)
     retrieved_chunks = [chunk for chunk, _ in found]
 
     # Generate with the local model
     answer = generate_answer(model, tokenizer, question, retrieved_chunks)
     
     print(f"\nQuestion: {question}")
+    if parts:
+        print("\nAlso searched for:")
+        for part in parts:
+            print(f"  {part}")
     print("\nSources:")
     for _, metadata in found:
         # chunk numbers start at 0, paragraphs are counted from 1

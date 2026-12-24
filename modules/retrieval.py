@@ -93,6 +93,19 @@ def rank(
 
 
 def retrieve(
-    collection: chromadb.Collection, question: str, top_k: int = 3
+    collection: chromadb.Collection,
+    question: str,
+    parts: list[str] | None = None,
+    top_k: int = 3,
 ) -> list[tuple[str, chromadb.Metadata]]:
-    return rank(collection, question)[:top_k]
+    """The best chunks for the question, plus the best one for each of its parts.
+
+    Parts only ever add chunks, so splitting can't push out what the whole
+    question found.
+    """
+    found = rank(collection, question)[:top_k]
+    for part in parts or []:
+        best = rank(collection, part)[0]
+        if best not in found:
+            found.append(best)
+    return found

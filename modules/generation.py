@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING
 
 from mlx_lm import generate
 
-from modules.prompts import build_prompt
+from modules.prompts import build_prompt, build_split_messages
 
 if TYPE_CHECKING:
     from mlx_lm import Model, Tokenizer
@@ -14,10 +14,17 @@ def complete(
     model: "Model", tokenizer: "Tokenizer", prompt: str, max_tokens: int = 1024
 ) -> str:
     """Send one user message to the model and return its reply."""
-    chat = tokenizer.apply_chat_template(
-        [{"role": "user", "content": prompt}],
-        add_generation_prompt=True,
-    )
+    return reply(model, tokenizer, [{"role": "user", "content": prompt}], max_tokens)
+
+
+def reply(
+    model: "Model",
+    tokenizer: "Tokenizer",
+    messages: list[dict[str, str]],
+    max_tokens: int,
+) -> str:
+    """Return the model's next turn in a chat."""
+    chat = tokenizer.apply_chat_template(messages, add_generation_prompt=True)
     return generate(model, tokenizer, prompt=chat, max_tokens=max_tokens).strip()
 
 
@@ -26,3 +33,13 @@ def generate_answer(
 ) -> str:
     prompt = build_prompt("\n\n".join(chunks), question)
     return complete(model, tokenizer, prompt)
+
+
+def split_question(
+    model: "Model", tokenizer: "Tokenizer", question: str
+) -> list[str]:
+    """The separate questions inside a compound one, or nothing if it isn't one."""
+    text = reply(model, tokenizer, build_split_messages(question), max_tokens=80)
+    # keep only questions, in case the model starts answering
+    parts = [line.strip() for line in text.split("\n") if line.strip().endswith("?")]
+    return parts[:3] if len(parts) > 1 else []

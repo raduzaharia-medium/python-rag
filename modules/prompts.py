@@ -27,3 +27,44 @@ def build_relevancy_prompt(question: str, answer: str) -> str:
 Answer: {answer}
 
 Does the answer address the question that was asked? Reply with only Yes or No."""
+
+
+SPLIT_INSTRUCTION = (
+    "Split the quoted question into the separate questions it asks, one per line. "
+    "If it asks only one thing, repeat it. Never answer it."
+)
+
+# Shown to the model as earlier turns of the chat. Without them it tends to
+# answer the question instead of splitting it.
+SPLIT_EXAMPLES = [
+    (
+        "What does a cache store and when is it cleared?",
+        "What does a cache store?\nWhen is a cache cleared?",
+    ),
+    ("Why is the sky blue?", "Why is the sky blue?"),
+    (
+        "How are passwords protected while stored and while being sent?",
+        "How are passwords protected while stored?\n"
+        "How are passwords protected while being sent?",
+    ),
+    ("How do I stop my sink from leaking?", "How do I stop my sink from leaking?"),
+    (
+        "How is bread made and how should it be kept?",
+        "How is bread made?\nHow should bread be kept?",
+    ),
+    ("Where can I park near the station?", "Where can I park near the station?"),
+    (
+        "How does a tram differ from a bus, and which is cheaper?",
+        "How does a tram differ from a bus?\nWhich is cheaper, a tram or a bus?",
+    ),
+]
+
+
+def build_split_messages(question: str) -> list[dict[str, str]]:
+    messages: list[dict[str, str]] = []
+    for example, parts in SPLIT_EXAMPLES:
+        messages.append({"role": "user", "content": f'"{example}"'})
+        messages.append({"role": "assistant", "content": parts})
+    messages.append({"role": "user", "content": f'"{question}"'})
+    messages[0]["content"] = f"{SPLIT_INSTRUCTION}\n\n{messages[0]['content']}"
+    return messages
