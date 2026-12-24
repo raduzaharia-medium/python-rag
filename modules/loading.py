@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 
 from huggingface_hub import snapshot_download
 from mlx_lm import load
-from sentence_transformers import SentenceTransformer
+from sentence_transformers import CrossEncoder, SentenceTransformer
 
 if TYPE_CHECKING:
     from mlx_lm import Model, Tokenizer
@@ -13,6 +13,7 @@ if TYPE_CHECKING:
 MODELS_DIR = Path(__file__).parent.parent / "models"
 LLM_REPO = "mlx-community/Phi-4-mini-instruct-4bit"
 EMBEDDER_REPO = "google/embeddinggemma-2"
+RERANKER_REPO = "cross-encoder/ms-marco-MiniLM-L6-v2"
 
 
 def download(repo_id: str) -> Path:
@@ -39,3 +40,7 @@ def load_llm() -> "tuple[Model, Tokenizer]":
 
 def load_embedder() -> SentenceTransformer:
     return SentenceTransformer(str(download(EMBEDDER_REPO)))
+
+
+def load_reranker() -> CrossEncoder:
+    return CrossEncoder(str(download(RERANKER_REPO)))

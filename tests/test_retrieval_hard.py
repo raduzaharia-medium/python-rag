@@ -1,13 +1,15 @@
-"""Harder retrieval questions, for comparing embedding models.
+"""Harder retrieval questions, for measuring changes to retrieval.
 
 They avoid the documents' own wording, and some need two paragraphs.
 """
 
 import unittest
 
+import chromadb
+
 from modules.chunking import load_chunks
-from modules.store import embed_documents, embed_query
-from tests.helpers import cosine
+from modules.retrieval import rank
+from modules.store import embed_documents
 
 # question -> text identifying each paragraph needed to answer it
 CASES: dict[str, list[str]] = {
@@ -47,19 +49,20 @@ TOP_K = 3
 
 class HardRetrievalTests(unittest.TestCase):
     def test_recall(self) -> None:
-        chunks = load_chunks("./docs")[0]
-        vectors = embed_documents(chunks)
+        chunks, metadata = load_chunks("./docs")
+        collection = chromadb.EphemeralClient().get_or_create_collection(name="hard")
+        collection.add(
+            ids=[f"chunk_{i}" for i in range(len(chunks))],
+            embeddings=embed_documents(chunks, metadata),
+            documents=chunks,
+            metadatas=metadata,
+        )
         total = 0.0
         for question, needed in CASES.items():
-            query = embed_query(question)
-            ranked = sorted(
-                range(len(chunks)),
-                key=lambda i: cosine(query, vectors[i]),
-                reverse=True,
-            )
+            ranked = [chunk for chunk, _ in rank(collection, question)]
             # position of each needed paragraph, 1 being the best match
             ranks = [
-                next(r for r, i in enumerate(ranked, start=1) if text in chunks[i])
+                next(r for r, chunk in enumerate(ranked, start=1) if text in chunk)
                 for text in needed
             ]
             recall = sum(rank <= TOP_K for rank in ranks) / len(needed)

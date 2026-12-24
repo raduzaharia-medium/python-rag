@@ -13,7 +13,8 @@ import chromadb
 from modules.chunking import load_chunks
 from modules.generation import complete, generate_answer
 from modules.prompts import build_faithfulness_prompt, build_relevancy_prompt
-from modules.store import embed_documents, embed_query
+from modules.retrieval import retrieve
+from modules.store import embed_documents
 from tests.helpers import model_and_tokenizer
 
 # question -> text identifying each chunk needed to answer it
@@ -27,24 +28,22 @@ CASES: dict[str, list[str]] = {
 }
 
 
-def retrieve(question: str) -> list[str]:
+def top_chunks(question: str) -> list[str]:
     """The top 3 chunks, from an in-memory copy of the documents."""
     chunks, metadata = load_chunks("./docs")
     collection = chromadb.EphemeralClient().get_or_create_collection(name="ragas")
     collection.add(
         ids=[f"chunk_{i}" for i in range(len(chunks))],
-        embeddings=embed_documents(chunks),
+        embeddings=embed_documents(chunks, metadata),
         documents=chunks,
         metadatas=metadata,
     )
-    return collection.query(
-        query_embeddings=[embed_query(question)], n_results=3
-    )["documents"][0]
+    return [chunk for chunk, _ in retrieve(collection, question)]
 
 
 @cache
 def answered(question: str) -> tuple[list[str], str]:
-    chunks = retrieve(question)
+    chunks = top_chunks(question)
     model, tokenizer = model_and_tokenizer()
     return chunks, generate_answer(model, tokenizer, question, chunks)
 
@@ -61,7 +60,7 @@ class RagasTests(unittest.TestCase):
             with self.subTest(question=question):
                 hits = 0
                 precisions: list[float] = []
-                for rank, chunk in enumerate(retrieve(question), start=1):
+                for rank, chunk in enumerate(top_chunks(question), start=1):
                     if any(text in chunk for text in needed):
                         hits += 1
                         precisions.append(hits / rank)
@@ -73,7 +72,7 @@ class RagasTests(unittest.TestCase):
         """Every needed chunk should be retrieved."""
         for question, needed in CASES.items():
             with self.subTest(question=question):
-                chunks = retrieve(question)
+                chunks = top_chunks(question)
                 found = sum(any(text in c for c in chunks) for text in needed)
                 score = found / len(needed)
                 print(f"\nrecall {score:.2f}  {question}")

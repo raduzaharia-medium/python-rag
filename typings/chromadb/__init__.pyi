@@ -7,7 +7,7 @@ Metadata = dict[str, str | int]
 # documents and metadatas are returned by default by query()
 class QueryResult(TypedDict):
     documents: list[list[str]]
-    metadatas: list[list[dict[str, str]]]
+    metadatas: list[list[Metadata]]
 
 class GetResult(TypedDict):
     ids: list[str]

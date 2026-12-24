@@ -3,7 +3,8 @@ import unittest
 import chromadb
 
 from modules.chunking import load_chunks
-from modules.store import embed_documents, embed_query
+from modules.retrieval import retrieve
+from modules.store import embed_documents
 
 # (question, text that must appear in one of the top 3 chunks)
 CASES = [
@@ -21,14 +22,11 @@ class RetrievalTests(unittest.TestCase):
         collection = chromadb.EphemeralClient().get_or_create_collection(name="test")
         collection.add(
             ids=[f"chunk_{i}" for i in range(len(chunks))],
-            embeddings=embed_documents(chunks),
+            embeddings=embed_documents(chunks, metadata),
             documents=chunks,
             metadatas=metadata,
         )
         for question, expected in CASES:
             with self.subTest(question=question):
-                found = collection.query(
-                    query_embeddings=[embed_query(question)],
-                    n_results=3,
-                )["documents"][0]
+                found = [chunk for chunk, _ in retrieve(collection, question)]
                 self.assertTrue(any(expected in chunk for chunk in found), found)

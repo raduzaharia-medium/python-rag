@@ -23,3 +23,8 @@ def load_chunks(docs_path: str) -> tuple[list[str], list[chromadb.Metadata]]:
                 metadata.append({"source": filename, "chunk": i})
 
     return chunks, metadata
+
+
+def document_title(metadata: chromadb.Metadata) -> str:
+    """The file name as words, for example "rag concepts"."""
+    return str(metadata["source"]).removesuffix(".txt").replace("-", " ")
