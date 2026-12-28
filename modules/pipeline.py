@@ -4,7 +4,8 @@ from typing import TYPE_CHECKING, NamedTuple
 
 import chromadb
 
-from modules.generation import context_helps, generate_answer, split_question
+from modules.decider import context_helps
+from modules.generation import generate_answer, split_question
 from modules.retrieval import retrieve
 
 if TYPE_CHECKING:
@@ -33,7 +34,7 @@ def answer_question(
     chunks = [chunk for chunk, _ in found]
 
     # Without useful context the model would only be answering from memory
-    if not found or not context_helps(model, tokenizer, question, chunks):
+    if not found or not context_helps(question, chunks):
         return Result(UNKNOWN, parts, [])
 
     answer = generate_answer(model, tokenizer, question, chunks)

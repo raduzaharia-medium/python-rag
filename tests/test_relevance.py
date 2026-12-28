@@ -3,10 +3,9 @@ import unittest
 import chromadb
 
 from modules.chunking import load_chunks
-from modules.generation import context_helps
+from modules.decider import context_helps
 from modules.retrieval import retrieve
 from modules.store import embed_documents
-from tests.helpers import model_and_tokenizer
 from tests.test_retrieval_hard import CASES
 
 UNRELATED = [
@@ -43,7 +42,7 @@ class RelevanceTests(unittest.TestCase):
             with self.subTest(question=question):
                 self.assertTrue(self.helps(question))
 
-    def test_model_turns_away_missing_details(self) -> None:
+    def test_decider_turns_away_missing_details(self) -> None:
         for question in [
             "How much does Pinecone cost per month?",
             "What learning rate should I use with LoRA?",
@@ -54,5 +53,4 @@ class RelevanceTests(unittest.TestCase):
     def helps(self, question: str) -> bool:
         """Both checks query.py makes before answering."""
         chunks = [chunk for chunk, _ in retrieve(self.collection, question)]
-        model, tokenizer = model_and_tokenizer()
-        return bool(chunks) and context_helps(model, tokenizer, question, chunks)
+        return bool(chunks) and context_helps(question, chunks)
